@@ -58,7 +58,7 @@ sheet = wb.sheets[SHEET]
 emdata = []
 
 def computeLTO(aircraft, airport, operation, factor):
-    sheet.range(MODEL).value = aircraft
+    sheet.range(MODEL).value = aircraft if aircraft[:4] != "B3XM" else "B38M   (Boeing 737 Max 8)" # Cutrada maxima al fallo
     sheet.range(AIRPORT).value = airport
     sleep(0)
     _res = sheet.range(LANDING if operation else TAKEOFF).value
