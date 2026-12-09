@@ -7,3 +7,9 @@ data_parsed/
 *.swp
 *.py~
 *.un~
+
+# Word and excel files
+*.ods
+*.xlxs
+*.xlsm
+*.docx
