@@ -25,9 +25,10 @@ reductions = {
         "A319   (Airbus A-319) with CFM56-5B5/P engines ***": [0.659091, 0.659091, 0.704545, 0.704545],
         "A320   (Airbus A-320) with CFM56-5B4/P engines": [0.854167, 0.854167, 1.0, 1.0],
         "A321   (Airbus A-321) with V2533-A5 engines ***": [0.123853, 0.123853, 0.165138, 0.284404],
-        "B738   (Boeing 737-800) with CFM56-7B26 engines ***": [1.0, 1.0, 1.0, 1.0],
-        "B772   (Boeing 777-200) with GE90-94B engines ***": [0.0, 0.0, 1.0, 1.0],
-        "B77W   (Boeing 777-300ER) with GE90-115B engines ***": [0.0, 0.0, 0.702703, 1.0]
+        "B738   (Boeing 737-800) with CFM56-7B26 engines ***": [0.247525, 0.247525, 0.247525, 0.554455],
+        "B772   (Boeing 777-200) with GE90-94B engines ***": [1.0, 1.0, 1.0, 1.0],
+        "B77W   (Boeing 777-300ER) with GE90-115B engines ***": [0.0, 0.0, 1.0, 1.0],
+        "B788   (Boeing 787-8 Dreamliner) with GEnx-1B64 engines ***": [0.0, 0.0, 0.702703, 1.0]
         }
 
 growthf = {
@@ -89,19 +90,19 @@ while scenario < SCENARIOS:
     print(f"scenario {scenario}")
     for case in df.itertuples():
         if case.aircraft_type_icao in replacements:
-            if reductions[case.aircraft_type_icao][scenario] != 0.0:
-                emdata.append([case.Index, scenario] + computeLTO(case.aircraft_type_icao, case.Airport, case.is_landing, reductions[case.aircraft_type_icao][scenario], scenario))
             if reductions[case.aircraft_type_icao][scenario] != 1.0:
-                emdata.append([case.Index, scenario] + computeLTO(replacements[case.aircraft_type_icao], case.Airport, case.is_landing, 1.0 - reductions[case.aircraft_type_icao][scenario], scenario))
+                emdata.append([case.Index, scenario, False] + computeLTO(case.aircraft_type_icao, case.Airport, case.is_landing, 1.0 - reductions[case.aircraft_type_icao][scenario], scenario))
+            if reductions[case.aircraft_type_icao][scenario] != 0.0:
+                emdata.append([case.Index, scenario, True] + computeLTO(replacements[case.aircraft_type_icao], case.Airport, case.is_landing, reductions[case.aircraft_type_icao][scenario], scenario))
         else:
-            emdata.append([case.Index, scenario] + computeLTO(case.aircraft_type_icao, case.Airport, case.is_landing, 1.0, scenario))
+            emdata.append([case.Index, scenario, False] + computeLTO(case.aircraft_type_icao, case.Airport, case.is_landing, 1.0, scenario))
         #if emdata[-1][2] < 0.1:
             #print(f"row with zeroes: {case.aircraft_type_icao[:4]} {case.Airport} {case.is_landing}")
             #print(emdata[-1])
     scenario += 1
 
 # Saving new data into dataframe
-results = pd.DataFrame(emdata, columns=["Index", "Scenario"] + sheet.range(HEADERS).value)
+results = pd.DataFrame(emdata, columns=["Index", "Scenario", "is_replacement"] + sheet.range(HEADERS).value)
 
 # Closing excel file
 wb.close()
