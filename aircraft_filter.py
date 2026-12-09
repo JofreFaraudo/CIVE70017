@@ -16,7 +16,7 @@ takeoffs = df.groupby(["aircraft_type_icao", "origin_airport"])["Date"].agg("cou
 takeoffs.insert(2,"is_landing",False)
 landings = df.groupby(["aircraft_type_icao", "destination_airport"])["Date"].agg("count").reset_index().rename(columns={"Date":"Quantity","destination_airport":"Airport"})
 landings.insert(2,"is_landing",True)
-operations = pd.concat([takeoffs, landings])
+operations = pd.concat([takeoffs, landings]).reset_index(drop=True)
 
 # Updating aicraft names
 operations.replace({"aircraft_type_icao":FILTER}, inplace=True)
